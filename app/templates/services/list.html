@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Services{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb"><a href="{{ url_for('main.home') }}">Home</a> / Services</p>{% endblock %}
+{% block content %}
+<h1>Services</h1>
+<p class="lead">We can design your garden, build it, or do both.</p>
+<div class="card-grid two">
+  {% for s in services %}
+  <article class="card">
+    <div class="card-body">
+      <span class="tag tag-sample">SAMPLE</span>
+      <h3><a href="{{ url_for('services.service_detail', slug=s.slug) }}">{{ s.title }}</a></h3>
+      <p>{{ s.get_display_summary() }}</p>
+      <a class="link-arrow" href="{{ url_for('services.service_detail', slug=s.slug) }}">See what's included &rarr;</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<h2>Compare services</h2>
+<table class="data-table">
+  <thead><tr><th>Service</th><th>Includes</th><th>Typical timeframe</th></tr></thead>
+  <tbody>
+  {% for s in services %}
+    <tr><td>{{ s.title }}</td><td>{{ s.inclusions|join(', ') }}</td><td>{{ s.typical_timeframe }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Student Data{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb"><a href="{{ url_for('main.home') }}">Home</a> / Student Data</p>{% endblock %}
+{% block content %}
+<h1>Student Performance Data</h1>
+{% if load_error %}
+  <div class="alert alert-error" role="alert"><strong>The dataset could not be loaded.</strong> {{ load_error }}</div>
+  <p>The rest of the website still works. <a href="{{ url_for('main.home') }}">Return to the home page</a>.</p>
+{% else %}
+{% set r = dataset.report %}
+<p class="lead">Instructor-provided dataset <strong>{{ dataset.path.split('/')[-1].split('\\')[-1] }}</strong>, loaded and cleaned with pandas.</p>
+<div class="summary-row">
+  <span class="chip">{{ r.rows_read }} rows read</span>
+  <span class="chip">{{ r.duplicates_removed }} duplicates removed</span>
+  <span class="chip">{{ r.missing_removed }} with missing values removed</span>
+  <span class="chip">{{ r.invalid_removed }} invalid removed</span>
+  <span class="chip"><strong>{{ r.rows_kept }} records used</strong></span>
+  {% for n in r.notes %}<span class="result-count">{{ n }}</span>{% endfor %}
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('analysis.dashboard') }}" id="filters">
+  <label>Search Student ID
+    <input type="text" name="q" value="{{ request.args.get('q', '') }}" placeholder="e.g. S0012" maxlength="20" size="12">
+  </label>
+  <label>Program
+    <select name="program">
+      <option value="">All programs</option>
+      {% for p in dataset.programs() %}<option {{ 'selected' if p == query.program }}>{{ p }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Year
+    <select name="year">
+      <option value="">All</option>
+      {% for y in dataset.years() %}<option {{ 'selected' if y == query.year }}>{{ y }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Grade
+    <select name="grade">
+      <option value="">All</option>
+      {% for g in grades %}<option {{ 'selected' if g == query.grade }}>{{ g }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Overall score from
+    <input type="text" name="min_score" value="{{ request.args.get('min_score', '') }}" size="4" placeholder="0">
+  </label>
+  <label>to
+    <input type="text" name="max_score" value="{{ request.args.get('max_score', '') }}" size="4" placeholder="100">
+  </label>
+  <label>Sort by
+    <select name="sort">
+      {% for c in sortable %}<option value="{{ c }}" {{ 'selected' if c == query.sort }}>{{ labels[c] }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Order
+    <select name="order">
+      <option value="asc" {{ 'selected' if query.order == 'asc' }}>Ascending</option>
+      <option value="desc" {{ 'selected' if query.order == 'desc' }}>Descending</option>
+    </select>
+  </label>
+  <button class="btn" type="submit">Apply</button>
+  <a class="btn btn-outline" href="{{ url_for('analysis.dashboard') }}" title="Clear all filters and show every record">Reset</a>
+</form>
+{% for key, msg in errors.items() %}<div class="alert alert-error" role="alert">{{ msg }}</div>{% endfor %}
+
+{% if not results|length %}
+  <div class="alert alert-info" role="status"><strong>No students match these filters.</strong> Try widening the score range, choosing "All" for program, year or grade, or click <a href="{{ url_for('analysis.dashboard') }}">Reset</a> to show all records.</div>
+{% else %}
+
+<h2 id="summary">Summary {% if query.is_filtered %}<span class="result-count">(filtered: {{ results|length }} of {{ r.rows_kept }} students)</span>{% endif %}</h2>
+{% set o = stats.overall() %}
+<div class="stat-grid">
+  <div class="stat"><span>Students</span><strong>{{ stats.count }}</strong></div>
+  <div class="stat"><span>Average overall</span><strong>{{ o.mean }}</strong></div>
+  <div class="stat"><span>Median</span><strong>{{ o.median }}</strong></div>
+  <div class="stat"><span>Lowest / highest</span><strong>{{ o.min }} / {{ o.max }}</strong></div>
+  <div class="stat"><span>Pass rate (&ge; 60)</span><strong>{{ o.pass_rate }}%</strong></div>
+</div>
+
+<div class="two-col">
+  <table class="data-table">
+    <caption>Grade distribution</caption>
+    <thead><tr><th>Grade</th><th>Students</th><th>%</th><th></th></tr></thead>
+    <tbody>{% for g in stats.grade_distribution() %}
+      <tr><td>{{ g.grade }}</td><td>{{ g.count }}</td><td>{{ g.percent }}%</td>
+      <td class="bar-cell"><span class="bar grade-{{ g.grade }}" style="width: {{ g.percent }}%"></span></td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <table class="data-table">
+    <caption>Study hours per week vs average overall score (trend)</caption>
+    <thead><tr><th>Hours/week</th><th>Students</th><th>Avg overall</th></tr></thead>
+    <tbody>{% for b in stats.study_hours_bands() %}
+      <tr><td>{{ b.band }}</td><td>{{ b.students }}</td><td>{{ b.mean }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+
+<table class="data-table">
+  <caption>Results grouped by program (sorted by average overall score)</caption>
+  <thead><tr><th>Program</th><th>Students</th><th>Avg overall</th><th>Avg final exam</th><th>Avg study hrs</th><th>Avg attendance %</th><th>Pass rate</th></tr></thead>
+  <tbody>{% for p in stats.by_program() %}
+    <tr><td>{{ p.Program }}</td><td>{{ p.students }}</td><td>{{ p.overall }}</td><td>{{ p.final }}</td><td>{{ p.hours }}</td><td>{{ p.attendance }}</td><td>{{ p.pass_rate }}%</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% set c1 = stats.correlation('Study_Hours_Per_Week') %}{% set c2 = stats.correlation('Attendance_Percent') %}
+{% if c1 is not none %}
+<p class="insight">Correlation with overall score: study hours <strong>r = {{ c1 }}</strong>, attendance <strong>r = {{ c2 }}</strong>.
+  {% if c1 > c2 %}Weekly study hours are a stronger predictor of results than attendance.{% endif %}</p>
+{% endif %}
+
+<h2 id="charts">Charts</h2>
+{% for e in chart_errors %}<div class="alert alert-info">{{ e }}</div>{% endfor %}
+<div class="chart-grid">
+  {% if charts.program %}<figure><a class="chart-dl" download="average_score_by_program.png" href="data:image/png;base64,{{ charts.program }}">Save PNG</a><img src="data:image/png;base64,{{ charts.program }}" alt="Bar chart of average overall score by program"></figure>{% endif %}
+  {% if charts.scatter %}<figure><a class="chart-dl" download="study_hours_vs_score.png" href="data:image/png;base64,{{ charts.scatter }}">Save PNG</a><img src="data:image/png;base64,{{ charts.scatter }}" alt="Scatter plot of study hours against overall score"></figure>{% endif %}
+  {% if charts.grades %}<figure><a class="chart-dl" download="students_per_grade.png" href="data:image/png;base64,{{ charts.grades }}">Save PNG</a><img src="data:image/png;base64,{{ charts.grades }}" alt="Bar chart of students per grade"></figure>{% endif %}
+</div>
+
+<div class="records-head">
+  <h2 id="records">Records <span class="result-count">Showing {{ rows|length }} of {{ results|length }} matching students &middot; page {{ page }} of {{ pages }}</span></h2>
+  <a class="btn" href="{{ url_for('analysis.export_csv', **args) }}">Download CSV ({{ results|length }} record{{ "s" if results|length != 1 }})</a>
+</div>
+<div class="table-scroll">
+<table class="data-table compact">
+  <thead><tr>{% for c in sortable %}
+    {% set next = 'desc' if query.sort == c and query.order == 'asc' else 'asc' %}
+    <th><a href="{{ url_for('analysis.dashboard', **dict(args, sort=c, order=next)) }}#records">{{ labels[c] }}{% if query.sort == c %} {{ '▲' if query.order == 'asc' else '▼' }}{% endif %}</a></th>
+  {% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}
+    <tr>{% for c in sortable %}<td class="{{ 'grade-cell grade-' ~ row[c] if c == 'Grade' }}">{{ row[c] }}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a class="btn btn-outline" href="{{ url_for('analysis.dashboard', page=page-1, **args) }}#records">&larr; Previous</a>{% endif %}
+  {% if page < pages %}<a class="btn btn-outline" href="{{ url_for('analysis.dashboard', page=page+1, **args) }}#records">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+
+<details class="structure">
+  <summary>Dataset structure ({{ dataset.df.columns|length }} attributes)</summary>
+  <table class="data-table">
+    <thead><tr><th>Attribute</th><th>pandas type</th><th>Example</th></tr></thead>
+    <tbody>{% for c in dataset.column_info() %}<tr><td>{{ c.name }}</td><td>{{ c.dtype }}</td><td>{{ c.example }}</td></tr>{% endfor %}</tbody>
+  </table>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

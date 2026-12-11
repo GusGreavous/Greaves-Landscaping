@@ -1,0 +1,4 @@
+__pycache__/
+instance/test.db
+instance/uploads/
+venv/

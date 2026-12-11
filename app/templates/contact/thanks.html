@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Enquiry received{% endblock %}
+{% block content %}
+<h1>Enquiry received</h1>
+{% if enquiry %}
+<table class="data-table narrow">
+  <caption>Summary of what you sent us</caption>
+  <tbody>
+    <tr><th>Name</th><td>{{ enquiry.name }}</td></tr>
+    <tr><th>Email</th><td>{{ enquiry.email }}</td></tr>
+    <tr><th>Service</th><td>{{ enquiry.service }}</td></tr>
+    <tr><th>Suburb</th><td>{{ enquiry.suburb or '—' }}</td></tr>
+    <tr><th>Status</th><td>{{ enquiry.status }}</td></tr>
+  </tbody>
+</table>
+{% else %}
+<p>We couldn't find a recent enquiry. <a href="{{ url_for('contact.contact_form') }}">Send one now</a>.</p>
+{% endif %}
+<p><a class="btn" href="{{ url_for('projects.project_list') }}">Keep browsing projects</a></p>
+{% endblock %}

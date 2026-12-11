@@ -1,0 +1,11 @@
+<article class="card">
+  {% if p.cover_photo %}
+  <a href="{{ url_for('projects.project_detail', slug=p.slug) }}"><img class="card-photo" src="{{ url_for('static', filename='img/projects/' ~ p.slug ~ '/' ~ p.cover_photo) }}" alt="{{ p.title }} garden"></a>
+  {% else %}<div class="photo-placeholder" aria-hidden="true">Photo placeholder</div>{% endif %}
+  <div class="card-body">
+    <span class="tag">{{ p.category }}</span>{% if p.is_sample %}<span class="tag tag-sample">SAMPLE</span>{% endif %}
+    <h3><a href="{{ url_for('projects.project_detail', slug=p.slug) }}">{{ p.title }}</a></h3>
+    <p>{{ p.get_display_summary() }}</p>
+    <a class="link-arrow" href="{{ url_for('projects.project_detail', slug=p.slug) }}">View project &rarr;</a>
+  </div>
+</article>

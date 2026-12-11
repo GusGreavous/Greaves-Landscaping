@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Gardens designed and built for the way you live</h1>
+  <p>Greaves Landscaping designs and constructs residential gardens across Melbourne and the Mornington Peninsula.</p>
+  <div class="hero-actions">
+    <a class="btn" href="{{ url_for('projects.project_list') }}">View our projects</a>
+    <a class="btn btn-outline" href="{{ url_for('contact.contact_form') }}">Request a quote</a>
+  </div>
+</section>
+
+<h2>Recent projects</h2>
+<div class="card-grid">
+  {% for p in projects %}
+    {% include "projects/_card.html" %}
+  {% endfor %}
+</div>
+
+<h2>Our services</h2>
+<div class="card-grid two">
+  {% for s in services %}
+  <article class="card">
+    <div class="card-body">
+      <h3><a href="{{ url_for('services.service_detail', slug=s.slug) }}">{{ s.title }}</a></h3>
+      <p>{{ s.get_display_summary() }}</p>
+      <a class="link-arrow" href="{{ url_for('services.service_detail', slug=s.slug) }}">Learn more &rarr;</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Data Preview{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb"><a href="{{ url_for('main.home') }}">Home</a> / Data Preview (admin)</p>{% endblock %}
+{% macro data_table(profile, rows, empty_msg) -%}
+  {% if rows %}
+  <div class="table-scroll">
+  <table class="data-table">
+    <thead><tr>{% for col in profile.columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>{% for col in profile.columns %}
+        {% set v = row.get(col) %}
+        <td class="{{ 'missing' if v is none or v == '' }}">{{ '—' if v is none or v == '' else v }}</td>
+      {% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="alert alert-info">{{ empty_msg }}</div>
+  {% endif %}
+{%- endmacro %}
+{% block content %}
+<h1>Data Preview</h1>
+<p class="lead">Admin page for the instructor-provided dataset. Table columns are generated from the file, not hard-coded.</p>
+
+<form class="upload-box" method="post" enctype="multipart/form-data" action="{{ url_for('data.preview') }}">
+  <label><strong>Upload a dataset</strong> (CSV, XLSX or JSON)
+    <input type="file" name="dataset" accept=".csv,.xlsx,.json">
+  </label>
+  <button class="btn" type="submit">Upload &amp; preview</button>
+</form>
+{% if uploaded %}
+<form method="post" action="{{ url_for('data.reset') }}" class="inline-form">
+  <button class="btn btn-outline" type="submit">Clear upload (show sample data)</button>
+</form>
+{% endif %}
+
+<h2>Dataset: {{ profile.source }} {% if not uploaded %}<span class="tag tag-sample">SAMPLE</span>{% endif %}</h2>
+<div class="summary-row">
+  <span><strong>{{ profile.rows|length }}</strong> rows</span>
+  <span><strong>{{ profile.columns|length }}</strong> columns</span>
+  {% for c in profile.column_summary() %}
+    <span class="chip">{{ c.name }} &middot; {{ c.type }}{% if c.missing %} &middot; <em>{{ c.missing }} missing</em>{% endif %}</span>
+  {% endfor %}
+</div>
+{{ data_table(profile, profile.preview_rows, "This file has no rows to show.") }}
+{% if profile.rows|length > profile.preview_rows|length %}
+  <p class="result-count">Showing the first {{ profile.preview_rows|length }} of {{ profile.rows|length }} rows.</p>
+{% endif %}
+
+<h2>Saved enquiries <span class="result-count">({{ enquiry_total }} stored in the database)</span></h2>
+{{ data_table(enquiry_profile, enquiry_profile.rows, "No enquiries yet. Submit the Contact Form and they will appear here.") }}
+{% endblock %}

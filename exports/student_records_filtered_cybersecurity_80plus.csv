@@ -1,0 +1,10 @@
+Student_ID,Program,Academic_Year,Study_Hours_Per_Week,Attendance_Percent,Assignment_Score,Midterm_Score,Final_Exam_Score,Overall_Score,Grade
+S0194,Cybersecurity,2,28,100,100,81,95,92.3,A
+S0147,Cybersecurity,1,26,95,80,98,94,91.0,A
+S0132,Cybersecurity,1,24,99,96,90,82,88.6,B
+S0047,Cybersecurity,3,28,71,89,82,89,86.9,B
+S0028,Cybersecurity,1,26,93,79,74,95,83.9,B
+S0053,Cybersecurity,1,27,100,78,81,84,81.3,B
+S0113,Cybersecurity,2,23,77,91,84,72,81.3,B
+S0143,Cybersecurity,4,21,81,81,92,72,80.7,B
+S0108,Cybersecurity,1,23,87,77,78,85,80.5,B

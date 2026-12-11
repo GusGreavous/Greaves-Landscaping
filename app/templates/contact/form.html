@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Contact Form{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb"><a href="{{ url_for('main.home') }}">Home</a> / <a href="{{ url_for('contact.contact_page') }}">Contact</a> / Contact Form</p>{% endblock %}
+{% macro field_error(name) -%}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+{% block content %}
+<h1>Contact Form</h1>
+<p class="lead">Fields marked * are required.</p>
+<form class="enquiry-form" method="post" action="{{ url_for('contact.contact_form') }}" novalidate>
+  <div class="form-row">
+    <label class="{{ 'has-error' if errors.name }}">Name *
+      <input type="text" name="name" value="{{ data.name }}" autocomplete="name">
+      {{ field_error('name') }}
+    </label>
+    <label class="{{ 'has-error' if errors.email }}">Email *
+      <input type="email" name="email" value="{{ data.email }}" autocomplete="email">
+      {{ field_error('email') }}
+    </label>
+  </div>
+  <div class="form-row">
+    <label class="{{ 'has-error' if errors.phone }}">Phone (optional)
+      <input type="tel" name="phone" value="{{ data.phone }}" placeholder="0412 345 678">
+      {{ field_error('phone') }}
+    </label>
+    <label>Suburb (optional)
+      <input type="text" name="suburb" value="{{ data.suburb }}">
+    </label>
+  </div>
+  <label class="{{ 'has-error' if errors.service }}">Service *
+    <select name="service">
+      <option value="">Choose a service...</option>
+      {% for s in services %}<option value="{{ s }}" {{ 'selected' if data.service == s }}>{{ s }}</option>{% endfor %}
+    </select>
+    {{ field_error('service') }}
+  </label>
+  <label class="{{ 'has-error' if errors.message }}">Tell us about your project *
+    <textarea name="message" rows="5" maxlength="1000">{{ data.message }}</textarea>
+    <span class="hint" data-counter-for="message">0 / 1000 characters (minimum 20)</span>
+    {{ field_error('message') }}
+  </label>
+  <button class="btn" type="submit">Send enquiry</button>
+</form>
+{% endblock %}

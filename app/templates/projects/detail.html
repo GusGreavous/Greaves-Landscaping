@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block breadcrumb %}<p class="breadcrumb"><a href="{{ url_for('main.home') }}">Home</a> / <a href="{{ url_for('projects.project_list') }}">Projects</a> / {{ project.suburb }}</p>{% endblock %}
+{% block content %}
+<h1>{{ project.title }} {% if project.is_sample %}<span class="tag tag-sample">SAMPLE</span>{% endif %}</h1>
+{% if project.photos %}
+<div class="gallery-photos">
+  {% for photo in project.photos %}{% set src = url_for('static', filename='img/projects/' ~ project.slug ~ '/' ~ photo) %}
+  <a href="{{ src }}" target="_blank"><img src="{{ src }}" alt="{{ project.title }} photo {{ loop.index }}" loading="lazy"></a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="gallery"><div class="photo-placeholder large">Photos coming soon</div></div>
+{% endif %}
+<div class="detail-grid">
+  <div>
+    <h2>About this project</h2>
+    <p>{{ project.summary }}</p>
+    <h3>Key features</h3>
+    <ul>{% for f in project.features %}<li>{{ f }}</li>{% endfor %}</ul>
+  </div>
+  <aside class="fact-box">
+    <dl>
+      <dt>Suburb</dt><dd>{{ project.suburb }}</dd>
+      <dt>Project type</dt><dd>{{ project.category }}</dd>
+      <dt>Completed</dt><dd>{{ project.year }}</dd>
+    </dl>
+    <a class="btn" href="{{ url_for('contact.contact_form') }}">Enquire about a similar garden</a>
+  </aside>
+</div>
+<p><a class="link-arrow" href="{{ url_for('projects.project_list') }}">&larr; Back to all projects</a></p>
+{% endblock %}

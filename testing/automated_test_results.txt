@@ -1,0 +1,47 @@
+test_cleaning_removes_duplicate_missing_and_invalid_rows (test_analysis.DatasetLoadingTests.test_cleaning_removes_duplicate_missing_and_invalid_rows) ... ok
+test_column_types_are_numeric_where_expected (test_analysis.DatasetLoadingTests.test_column_types_are_numeric_where_expected) ... ok
+test_empty_dataset_is_rejected (test_analysis.DatasetLoadingTests.test_empty_dataset_is_rejected) ... ok
+test_instructor_dataset_loads_all_records (test_analysis.DatasetLoadingTests.test_instructor_dataset_loads_all_records) ... ok
+test_missing_columns_are_reported (test_analysis.DatasetLoadingTests.test_missing_columns_are_reported) ... ok
+test_missing_file_raises_friendly_error (test_analysis.DatasetLoadingTests.test_missing_file_raises_friendly_error) ... ok
+test_unsupported_format_is_rejected (test_analysis.DatasetLoadingTests.test_unsupported_format_is_rejected) ... ok
+test_chart_is_png_with_data (test_analysis.OperationsAndStatsTests.test_chart_is_png_with_data) ... ok
+test_chart_of_empty_selection_raises_chart_error (test_analysis.OperationsAndStatsTests.test_chart_of_empty_selection_raises_chart_error) ... ok
+test_combined_filter_program_and_score_range (test_analysis.OperationsAndStatsTests.test_combined_filter_program_and_score_range) ... ok
+test_grade_distribution_adds_to_100_percent (test_analysis.OperationsAndStatsTests.test_grade_distribution_adds_to_100_percent) ... ok
+test_group_by_program (test_analysis.OperationsAndStatsTests.test_group_by_program) ... ok
+test_keyword_search_on_student_id (test_analysis.OperationsAndStatsTests.test_keyword_search_on_student_id) ... ok
+test_overall_statistics (test_analysis.OperationsAndStatsTests.test_overall_statistics) ... ok
+test_sort_descending (test_analysis.OperationsAndStatsTests.test_sort_descending) ... ok
+ok
+test_export_filtered_csv (test_analysis.StudentPageTests.test_export_filtered_csv) ... ok
+ok
+ok
+ok
+ok
+ok
+ok
+test_project_pages_show_photos (test_analysis.StudentPageTests.test_project_pages_show_photos) ... ok
+ok
+test_min_higher_than_max_is_rejected (test_analysis.ValidationTests.test_min_higher_than_max_is_rejected) ... ok
+test_text_in_score_and_bad_year_are_rejected (test_analysis.ValidationTests.test_text_in_score_and_bad_year_are_rejected) ... ok
+test_unknown_sort_column_falls_back (test_analysis.ValidationTests.test_unknown_sort_column_falls_back) ... ok
+test_entered_values_are_kept_after_error (test_app.ContactFormTests.test_entered_values_are_kept_after_error) ... ok
+ok
+test_missing_name_is_rejected (test_app.ContactFormTests.test_missing_name_is_rejected) ... ok
+ok
+test_valid_enquiry_redirects_and_is_listed (test_app.ContactFormTests.test_valid_enquiry_redirects_and_is_listed) ... ok
+ok
+test_no_file_chosen_shows_message (test_app.DataUploadTests.test_no_file_chosen_shows_message) ... ok
+ok
+test_bad_category_shows_message (test_app.NavigationTests.test_bad_category_shows_message) ... ok
+test_project_search_filters_results (test_app.NavigationTests.test_project_search_filters_results) ... ok
+ok
+test_unknown_project_returns_404 (test_app.NavigationTests.test_unknown_project_returns_404) ... ok
+test_enquiries_are_kept_in_sqlite (test_app.UnitTests.test_enquiries_are_kept_in_sqlite) ... ok
+test_loader_rejects_missing_file (test_app.UnitTests.test_loader_rejects_missing_file) ... ok
+test_profile_detects_columns_and_missing_values (test_app.UnitTests.test_profile_detects_columns_and_missing_values) ... ok
+test_validator_accepts_valid_data (test_app.UnitTests.test_validator_accepts_valid_data) ... ok
+----------------------------------------------------------------------
+Ran 44 tests in 2.324s
+OK
